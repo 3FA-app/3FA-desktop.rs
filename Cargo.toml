@@ -34,7 +34,7 @@ sync-net = ["dep:reqwest", "dep:keyring"]
 [dependencies]
 threefa-interfaces = { path = "vendor/threefa-interfaces" }
 # Crypto / OTP core — RustCrypto stack, minimal third-party trust.
-argon2 = "0.5"
+argon2 = "0.6"
 chacha20poly1305 = "0.11"
 # The OTP digest stack moves as one `digest` 0.11 family: sha1 0.11 and sha2
 # 0.11 are built on it, and hmac 0.13 is the matching MAC. Mixing a 0.10-family
