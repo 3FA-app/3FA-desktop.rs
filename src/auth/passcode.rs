@@ -11,7 +11,7 @@
 //! nothing on its own (the real secret is the AEAD-sealed DEK).
 
 use super::{AuthFactor, Challenge, FactorError, FactorKind, FactorProof};
-use argon2::password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash};
+use argon2::password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier};
 use argon2::{Algorithm, Argon2, Params, Version};
 use subtle::ConstantTimeEq;
 
