@@ -18,7 +18,7 @@
 
 use super::passcode::ct_eq;
 use super::{AuthFactor, Challenge, FactorError, FactorKind, FactorProof};
-use argon2::password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash};
+use argon2::password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier};
 use argon2::{Algorithm, Argon2, Params, Version};
 
 /// Cosine-similarity threshold above which two voiceprints are deemed the same
