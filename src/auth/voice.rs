@@ -18,9 +18,8 @@
 
 use super::passcode::ct_eq;
 use super::{AuthFactor, Challenge, FactorError, FactorKind, FactorProof};
-use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString};
+use argon2::password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash};
 use argon2::{Algorithm, Argon2, Params, Version};
-use rand_core::OsRng;
 
 /// Cosine-similarity threshold above which two voiceprints are deemed the same
 /// speaker. Conservative default; tuned during enrollment QA.
@@ -76,11 +75,10 @@ pub enum VoiceMode {
 
 /// Hash a 4-digit voice PIN for storage.
 pub fn hash_pin(pin: &[u8]) -> Result<String, FactorError> {
-    let salt = SaltString::generate(&mut OsRng);
-    pin_hasher()
-        .hash_password(pin, &salt)
-        .map(|h| h.to_string())
-        .map_err(|e| FactorError::Backend(e.to_string()))
+    let hash: PasswordHash = pin_hasher()
+        .hash_password(pin)
+        .map_err(|e| FactorError::Backend(e.to_string()))?;
+    Ok(hash.to_string())
 }
 
 fn pin_hasher() -> Argon2<'static> {
