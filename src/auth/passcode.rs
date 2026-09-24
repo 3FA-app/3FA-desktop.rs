@@ -11,9 +11,8 @@
 //! nothing on its own (the real secret is the AEAD-sealed DEK).
 
 use super::{AuthFactor, Challenge, FactorError, FactorKind, FactorProof};
-use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString};
+use argon2::password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash};
 use argon2::{Algorithm, Argon2, Params, Version};
-use rand_core::OsRng;
 use subtle::ConstantTimeEq;
 
 /// Validate that a passcode is exactly 6 ASCII digits.
@@ -23,12 +22,11 @@ pub fn is_valid_format(passcode: &[u8]) -> bool {
 
 /// Produce an Argon2id PHC hash string for a passcode (for the presence check).
 pub fn hash_passcode(passcode: &[u8]) -> Result<String, FactorError> {
-    let salt = SaltString::generate(&mut OsRng);
     let argon = presence_hasher();
-    argon
-        .hash_password(passcode, &salt)
-        .map(|h| h.to_string())
-        .map_err(|e| FactorError::Backend(e.to_string()))
+    let hash: PasswordHash = argon
+        .hash_password(passcode)
+        .map_err(|e| FactorError::Backend(e.to_string()))?;
+    Ok(hash.to_string())
 }
 
 /// Lighter Argon2id parameters for the presence-check hash (not the KEK).
